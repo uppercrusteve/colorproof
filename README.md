@@ -35,7 +35,7 @@ python -m unittest discover -s . -t .     # 17 个 unittest，覆盖色值解析
 
 ## CI
 
-GitHub Actions 在每次 `push`、`pull_request` 和手动 `workflow_dispatch` 时，用 Python 3.9 与 3.12 两个版本跑同一套 unittest（`.github/workflows/ci.yml`，最小权限 `contents: read`）。上面的 badge 即该工作流当前状态；本地等价命令就是上一行。
+GitHub Actions 在每次 `push`、`pull_request` 和手动 `workflow_dispatch` 时，用 Python 3.10、3.12、3.13 三个版本跑同一套 unittest（`.github/workflows/ci.yml`，最小权限 `contents: read`）。代码本身声明兼容 Python 3.9+；GitHub 托管 runner 当前不提供 3.9 缓存，所以 CI 矩阵覆盖 3.10+。上面的 badge 即该工作流当前状态；本地等价命令就是上一行。
 
 ## 判断口径
 
