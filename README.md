@@ -1,8 +1,10 @@
-# colorproof
+# colorproof [![CI](https://github.com/uppercrusteve/colorproof/actions/workflows/ci.yml/badge.svg)](https://github.com/uppercrusteve/colorproof/actions/workflows/ci.yml)
 
 给论文、海报和汇报图表做投稿前的配色体检：模拟三种色觉缺陷与灰度打印，并检查每个颜色在指定背景上的对比度；零依赖、离线、可进 CI。
 
 > **TL;DR (English):** colorproof is a zero-dependency Python CLI that screens a categorical chart palette before submission: it reports the closest color pair under protanopia, deuteranopia, tritanopia and grayscale, plus each color's WCAG contrast against your chosen background. It is a heuristic screen, not a clinical color-vision test. Exit code 0 = pass, 1 = findings, 2 = input error; `--json` gives machine-readable output.
+
+如果你在写中文论文，配套可看 [thesis-forge](https://github.com/uppercrusteve/thesis-forge)（Markdown→中文高校通用格式 DOCX + 格式体检）；本工具只检查配色列表。
 
 ## 做什么
 
@@ -30,6 +32,10 @@ python colorproof.py --list-palettes
 ```bash
 python -m unittest discover -s . -t .     # 17 个 unittest，覆盖色值解析、alpha、矩阵、阈值与 CLI
 ```
+
+## CI
+
+GitHub Actions 在每次 `push`、`pull_request` 和手动 `workflow_dispatch` 时，用 Python 3.9 与 3.12 两个版本跑同一套 unittest（`.github/workflows/ci.yml`，最小权限 `contents: read`）。上面的 badge 即该工作流当前状态；本地等价命令就是上一行。
 
 ## 判断口径
 
