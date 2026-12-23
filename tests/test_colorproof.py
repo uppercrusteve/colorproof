@@ -44,14 +44,24 @@ class ColorproofTest(unittest.TestCase):
         self.assertAlmostEqual(cp.rgb_to_lab((255, 255, 255))[0], 100.0, places=3)
         self.assertAlmostEqual(cp.rgb_to_lab((100, 100, 100))[0], 42.3746, places=3)
         self.assertAlmostEqual(cp.rgb_to_lab((0, 0, 0))[0], 0.0, places=5)
-        self.assertAlmostEqual(cp.contrast_ratio((0, 0, 0), (255, 255, 255)), 21.0, places=3)
-        self.assertAlmostEqual(cp.contrast_ratio(cp.parse_hex("#777777")[0], (255, 255, 255)), 4.478, places=3)
-        self.assertAlmostEqual(cp.grayscale_lightness(cp.parse_hex("#777777")[0]), 50.034, places=2)
+        self.assertAlmostEqual(
+            cp.contrast_ratio((0, 0, 0), (255, 255, 255)), 21.0, places=3
+        )
+        self.assertAlmostEqual(
+            cp.contrast_ratio(cp.parse_hex("#777777")[0], (255, 255, 255)),
+            4.478,
+            places=3,
+        )
+        self.assertAlmostEqual(
+            cp.grayscale_lightness(cp.parse_hex("#777777")[0]), 50.034, places=2
+        )
         self.assertEqual(cp.grayscale_lightness((0, 0, 0)), 0.0)
         self.assertAlmostEqual(cp.grayscale_lightness((255, 255, 255)), 100.0, places=3)
 
     def test_machado_matrix_invariants_and_preview(self):
-        self.assertEqual(set(cp.CVD_MATRICES), {"protanopia", "deuteranopia", "tritanopia"})
+        self.assertEqual(
+            set(cp.CVD_MATRICES), {"protanopia", "deuteranopia", "tritanopia"}
+        )
         for name, m in cp.CVD_MATRICES.items():
             for row in m:
                 self.assertAlmostEqual(sum(row), 1.0, places=4, msg=name)
@@ -106,9 +116,24 @@ class ColorproofTest(unittest.TestCase):
         self.assertTrue(relaxed["passed"])
 
     def test_tab10_style_palette_reports_multiple_risks(self):
-        raw = [(f"C{i}", h) for i, h in enumerate(
-            ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-             "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"], 1)]
+        raw = [
+            (f"C{i}", h)
+            for i, h in enumerate(
+                [
+                    "#1f77b4",
+                    "#ff7f0e",
+                    "#2ca02c",
+                    "#d62728",
+                    "#9467bd",
+                    "#8c564b",
+                    "#e377c2",
+                    "#7f7f7f",
+                    "#bcbd22",
+                    "#17becf",
+                ],
+                1,
+            )
+        ]
         r = cp.evaluate_colors(raw)
         self.assertFalse(r["passed"])
         self.assertFalse(r["views"]["protanopia"]["passed"])
@@ -146,10 +171,14 @@ class ColorproofTest(unittest.TestCase):
         on_white = cp.evaluate_colors(yellow)
         self.assertFalse(on_white["passed"])
         self.assertEqual(on_white["contrast"]["failures"][0]["label"], "yellow")
-        self.assertAlmostEqual(on_white["contrast"]["values"][0]["contrast"], 1.32, places=2)
+        self.assertAlmostEqual(
+            on_white["contrast"]["values"][0]["contrast"], 1.32, places=2
+        )
         on_black = cp.evaluate_colors(yellow, bg="#000000")
         self.assertTrue(on_black["passed"])
-        self.assertAlmostEqual(on_black["contrast"]["values"][0]["contrast"], 15.88, places=2)
+        self.assertAlmostEqual(
+            on_black["contrast"]["values"][0]["contrast"], 15.88, places=2
+        )
         relaxed = cp.evaluate_colors(yellow, min_contrast=1.0)
         self.assertTrue(relaxed["passed"])
         self.assertTrue(any("对比度" in s for s in on_white["suggestions"]))
@@ -172,20 +201,32 @@ class ColorproofTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p = os.path.join(td, "palette.txt")
             with open(p, "w", encoding="utf-8-sig", newline="\n") as f:
-                f.write("; 注释\n// 另一个注释\n\ncontrol = #000000\ntreatment: #0072B2\n#009E73\n")
+                f.write(
+                    "; 注释\n// 另一个注释\n\ncontrol = #000000\ntreatment: #0072B2\n#009E73\n"
+                )
             code, out, _ = run_cli(["--file", p, "--json"])
         self.assertEqual(code, 0)
         data = json.loads(out)
-        self.assertEqual([c["label"] for c in data["colors"]], ["control", "treatment", "C3"])
+        self.assertEqual(
+            [c["label"] for c in data["colors"]], ["control", "treatment", "C3"]
+        )
         self.assertTrue(data["passed"])
 
     def test_invalid_inputs_return_2(self):
-        cases = [[], ["#zzzzzz"], ["--palette", "okabe-ito", "#000000"],
-                 ["--palette", "nope"], ["#000000", "--min-delta", "-1"],
-                 ["--bg", "#xyz", "#000000"]]
+        cases = [
+            [],
+            ["#zzzzzz"],
+            ["--palette", "okabe-ito", "#000000"],
+            ["--palette", "nope"],
+            ["#000000", "--min-delta", "-1"],
+            ["--bg", "#xyz", "#000000"],
+        ]
         for argv in cases:
             if argv and argv[0] == "--palette" and argv[1] == "nope":
-                with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+                with (
+                    self.assertRaises(SystemExit) as cm,
+                    contextlib.redirect_stderr(io.StringIO()),
+                ):
                     cp.main(argv)
                 self.assertEqual(cm.exception.code, 2)
                 continue
@@ -207,19 +248,39 @@ class ColorproofTest(unittest.TestCase):
         code, out, _ = run_cli(["--json", "--palette", "okabe-ito-deep"])
         self.assertEqual(code, 1)
         data = json.loads(out)
-        for key in ("tool", "version", "passed", "background", "thresholds", "colors",
-                    "views", "grayscale", "contrast", "suggestions"):
+        for key in (
+            "tool",
+            "version",
+            "passed",
+            "background",
+            "thresholds",
+            "colors",
+            "views",
+            "grayscale",
+            "contrast",
+            "suggestions",
+        ):
             self.assertIn(key, data)
         self.assertEqual(data["background"], "#ffffff")
         self.assertEqual(len(data["colors"]), 4)
         self.assertEqual(data["thresholds"], {"min_delta_e": 10.0, "min_contrast": 3.0})
         # JSON 输出可再次被解析、无 NaN/Infinity
-        self.assertEqual(json.loads(json.dumps(data, allow_nan=False))["tool"], "colorproof")
+        self.assertEqual(
+            json.loads(json.dumps(data, allow_nan=False))["tool"], "colorproof"
+        )
 
     def test_report_has_required_sections(self):
         r = cp.evaluate_colors([("red", "#d62728"), ("green", "#2ca02c")])
         text = cp.format_report(r)
-        for needle in ("正常色觉", "红色盲模拟", "绿色盲模拟", "蓝色盲模拟", "灰度/黑白打印", "结论:", "建议:"):
+        for needle in (
+            "正常色觉",
+            "红色盲模拟",
+            "绿色盲模拟",
+            "蓝色盲模拟",
+            "灰度/黑白打印",
+            "结论:",
+            "建议:",
+        ):
             self.assertIn(needle, text)
         self.assertIn("FAIL", text)
 
